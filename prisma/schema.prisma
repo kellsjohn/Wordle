@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Provider {
+  LOCAL
+  GOOGLE
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum ProductCategory {
+  INVERTER
+  WATER_CONTROLLER
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String
+  image        String?
+  provider     Provider  @default(LOCAL)
+  passwordHash String?
+  createdAt    DateTime  @default(now())
+  orders       Order[]
+  bookings     ServiceBooking[]
+}
+
+model Product {
+  id          Int              @id @default(autoincrement())
+  name        String
+  description String
+  price       Int               // store in minor units (cents)
+  imageUrl    String?
+  category    ProductCategory
+  createdAt   DateTime          @default(now())
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id              Int          @id @default(autoincrement())
+  userId          Int
+  user            User         @relation(fields: [userId], references: [id])
+  contactEmail    String
+  shippingAddress String?
+  status          OrderStatus  @default(PENDING)
+  items           OrderItem[]
+  createdAt       DateTime     @default(now())
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  unitPrice Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model ServiceBooking {
+  id               Int           @id @default(autoincrement())
+  userId           Int
+  user             User          @relation(fields: [userId], references: [id])
+  name             String
+  email            String
+  phone            String?
+  productType      ProductCategory
+  issueDescription String?
+  preferredDate    DateTime?
+  status           BookingStatus @default(NEW)
+  createdAt        DateTime      @default(now())
+}
