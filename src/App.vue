@@ -1,9 +1,7 @@
-<template>
-  <div>
-    <Wordle />
-  </div>
+<template lang="pug">
+div.bg-slate-50.min-h-screen
+  router-view
 </template>
 
 <script setup>
-import Wordle from "./components/wordle.vue";
 </script>
